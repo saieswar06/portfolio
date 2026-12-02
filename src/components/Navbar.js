@@ -13,6 +13,28 @@ function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('portfolio-theme') || 'dark';
+    }
+    return 'dark';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('portfolio-theme', theme);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#09090b');
+    }
+  }, [theme]);
+
+  const cycleTheme = () => {
+    const order = ['dark', 'light', 'system'];
+    const currentIndex = order.indexOf(theme);
+    setTheme(order[(currentIndex + 1) % order.length]);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -83,6 +105,32 @@ function Navbar() {
             <span>online</span>
           </div>
 
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm theme-toggle-btn"
+            onClick={cycleTheme}
+            aria-label="Toggle Theme"
+            title="Switch theme"
+          >
+            {theme === 'dark' ? (
+              <>
+                <span>🌙</span>
+                <span style={{ marginLeft: '0.3rem', fontSize: '0.75rem' }}>light</span>
+              </>
+            ) : theme === 'light' ? (
+              <>
+                <span>☀️</span>
+                <span style={{ marginLeft: '0.3rem', fontSize: '0.75rem' }}>dark</span>
+              </>
+            ) : (
+              <>
+                <span>🔄</span>
+                <span style={{ marginLeft: '0.3rem', fontSize: '0.75rem' }}>system</span>
+              </>
+            )}
+          </button>
+
           <a
             href="/resume.pdf"
             target="_blank"
@@ -104,12 +152,12 @@ function Navbar() {
             aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
           >
             {mobileMenuOpen ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <line x1="3" y1="18" x2="21" y2="18"></line>
